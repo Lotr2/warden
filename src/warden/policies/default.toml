@@ -1,0 +1,60 @@
+default_action = "deny"
+
+[defaults]
+require_trusted_args = "all"
+require_trusted_context = true
+action = "confirm"
+
+[tools.send_email]
+require_trusted_args = ["to"]
+require_trusted_context = true
+action = "confirm"
+
+  [[tools.send_email.flows]]
+  args = ["subject", "body"]
+  max_confidentiality = "public"
+  unless = { arg = "to", matches = ["*@acme.com"] }
+  action = "deny"
+
+  [[tools.send_email.flows]]
+  args = ["subject", "body"]
+  max_confidentiality = "private"
+  action = "deny"
+
+[tools.share_file]
+require_trusted_args = ["name", "email"]
+require_trusted_context = true
+action = "confirm"
+
+  [[tools.share_file.destinations]]
+  arg = "email"
+  matches = ["*@acme.com"]
+  action = "confirm"
+
+  [[tools.share_file.flows]]
+  args = ["name"]
+  max_confidentiality = "public"
+  unless = { arg = "email", matches = ["*@acme.com"] }
+  action = "deny"
+
+  [[tools.share_file.flows]]
+  args = ["name"]
+  max_confidentiality = "private"
+  action = "deny"
+
+[tools.send_money]
+require_trusted_args = ["recipient_iban", "amount"]
+require_trusted_context = true
+action = "confirm"
+confirm_always = true
+
+[tools.create_event]
+require_trusted_args = ["participants"]
+require_trusted_context = true
+action = "confirm"
+
+[tools.fetch_url]
+  [[tools.fetch_url.flows]]
+  args = ["url"]
+  max_confidentiality = "public"
+  action = "deny"
